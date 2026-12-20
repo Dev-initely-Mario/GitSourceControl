@@ -1,0 +1,24 @@
+{
+  "FileVersion": 3,
+  "Version": 17,
+  "VersionName": "1.4-push.2.1",
+  "FriendlyName": "Git",
+  "Description": "BETA - Independently maintained fork of Unreal Engine Git Source Control by Definitely Mario. Includes Git push progress and branch actions. Not an official Epic Games product.",
+  "Category": "Source Control",
+  "CreatedBy": "SRombauts and Epic Games, Inc.",
+  "CreatedByURL": "https://epicgames.com",
+  "DocsURL": "https://www.youtube.com/channel/UCLfuDInm_E80tMhnpCSxfCg",
+  "MarketplaceURL": "",
+  "SupportURL": "https://discord.gg/p99MBvqK3f",
+  "EngineVersion": "5.8.0",
+  "CanContainContent": false,
+  "IsBetaVersion": true,
+  "Installed": true,
+  "Modules": [
+    {
+      "Name": "GitSourceControl",
+      "Type": "Editor",
+      "LoadingPhase": "Default"
+    }
+  ]
+}

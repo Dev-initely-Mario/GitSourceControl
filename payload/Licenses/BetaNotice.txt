@@ -1,0 +1,11 @@
+BETA SOFTWARE WARNING — READ BEFORE INSTALLING
+
+Git for Unreal Engine is an independently maintained modification of the Unreal Engine Git Source Control plugin. It is not an official Epic Games product and is not endorsed by Epic Games.
+
+This beta is intended for evaluation and testing. It may contain errors, incomplete features, incompatibilities, and unexpected behavior, including editor crashes, interrupted Git operations, merge conflicts, unintended changes, and loss of project or repository data.
+
+Make a separate, complete backup of your project and repository before installing or using the plugin. Verify that your backup is restorable. The setup only backs up a recognized previous installation of this plugin; it does not back up your project, working tree, remote or Git LFS objects.
+
+Avoid using this beta for production-critical projects. Verify Git status before performing branch changes, pull, push, or other operations. Do not rely on the plugin as your only backup. Compatibility with every engine installation, project, Git configuration, and future release is not guaranteed. Continued development, updates and support are not promised.
+
+If you do not accept these risks, cancel setup.

@@ -1,0 +1,8 @@
+PLUGIN TERMS — BETA — DRAFT FOR PRIVATE EVALUATION
+
+Publisher and maintainer: Definitely Mario.
+The Unreal Engine code and modifications to it remain subject to the applicable Unreal Engine End User License Agreement (Epic EULA). Existing copyright, trademark and third-party notices remain in effect. This notice does not grant rights to Epic's technology beyond the applicable EULA and does not add restrictions to rights granted by it.
+
+To the extent permitted by applicable law, the plugin and its embedded licensed technology are provided as is, without express or implied representations, warranties, or conditions, including fitness for a particular purpose, satisfactory quality, availability, non-infringement, accuracy, and compatibility. To the extent legally permitted, the maintainer and licensors disclaim liability arising from the use or inability to use this beta. This does not exclude or limit statutory rights or liabilities that cannot lawfully be excluded or limited, including liability for intentional misconduct, gross negligence, or injury to life, body, or health where applicable.
+
+The final terms and permission for public distribution must be reviewed before release. This evaluation build must not be presented as a verified public release.

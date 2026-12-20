@@ -1,0 +1,24 @@
+# generated native installer outputs
+/native/Setup.exe
+/native/bootstrap.h
+/native/bootstrap.o
+/native/bootstrap.ps1
+/native/bootstrap.s
+/native/payload.zip
+/native/*-stub.dll
+/native/*-stubs.o
+/native/*-stubs.s
+/native/lib*.a
+/native/launcher.o
+# generated license PDF (from included EULA pages)
+/payload/Licenses/UE-5.9.0.pdf
+# working files and local signing material
+/pdfwork/
+/.venv/
+__pycache__/
+*.pfx
+*.p12
+*.key
+*.sha256
+**/Intermediate/
+**/Saved/
