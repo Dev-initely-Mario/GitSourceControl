@@ -30,7 +30,7 @@ function Get-LicenseInfo([string]$Payload,[string]$Version) {
 function Save-Acceptance([string]$Payload,[string]$Version,[string]$Path) {
     $Info = Get-LicenseInfo $Payload $Version
     $Record = [ordered]@{
-        setupVersion='1.0.0-beta.1-RC2'; engineVersion=$Version
+        setupVersion='1.0.0-beta.1-RC3'; engineVersion=$Version
         licenseName=$Info.Label; officialUrl=$Info.Url; fullOfflinePageCopyIncluded=$Info.Full
         licenseHash=$Info.LicenseHash; betaHash=$Info.BetaHash
         licenseAccepted=$true; betaRiskAccepted=$true
@@ -42,7 +42,7 @@ function Assert-Acceptance([string]$Payload,[string]$Version,[string]$Path) {
     if(!$Path -or !(Test-Path -LiteralPath $Path -PathType Leaf)) { throw 'License and beta risk confirmation are required. Launch the setup wizard.' }
     $Record = Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json
     $Info = Get-LicenseInfo $Payload $Version
-    if($Record.engineVersion -cne $Version -or $Record.setupVersion -cne '1.0.0-beta.1-RC2' -or
+    if($Record.engineVersion -cne $Version -or $Record.setupVersion -cne '1.0.0-beta.1-RC3' -or
        $Record.licenseAccepted -ne $true -or $Record.betaRiskAccepted -ne $true -or
        $Record.licenseHash -cne $Info.LicenseHash -or $Record.betaHash -cne $Info.BetaHash) {
         throw 'License/risks were not accepted for this selected version and exact terms.'

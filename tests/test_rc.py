@@ -6,9 +6,20 @@ def ps(script):
  return subprocess.run([pwsh,'-NoLogo','-NoProfile','-Command',script],capture_output=True,text=True)
 def q(p): return "'" + str(p).replace("'","''") + "'"
 def run(engine,project,version,receipt,mode='Precompiled'):
- args=[pwsh,'-NoLogo','-NoProfile','-File',str(payload/'Install.ps1'),'-ProjectRoot',str(project),'-EngineVersion',version,'-AcceptancePath',str(receipt),'-Mode',mode,'-AcceptUpdate']
+ result=project.parent/'WorkerResult.json'
+ result.unlink(missing_ok=True)
+ args=[pwsh,'-NoLogo','-NoProfile','-File',str(payload/'Install.ps1'),'-ProjectRoot',str(project),'-EngineVersion',version,'-AcceptancePath',str(receipt),'-Mode',mode,'-AcceptUpdate','-ResultPath',str(result)]
  if engine is not None: args+=['-EngineRoot',str(engine)]
- return subprocess.run(args,capture_output=True,text=True)
+ run_result=subprocess.run(args,capture_output=True,text=True)
+ assert result.is_file(),(run_result.stdout,run_result.stderr)
+ record=json.loads(result.read_text(encoding='utf-8-sig'))
+ assert record['schema']==1 and record['engineVersion']==version and record['mode']==mode
+ assert record['status']==('success' if run_result.returncode==0 else 'failure'),record
+ if record['status']=='success':
+  assert Path(record['installedPath'])==project/'Plugins/GitSourceControl'
+ else:
+  assert record['message']
+ return run_result
 with tempfile.TemporaryDirectory(prefix='GitSetupTest ') as tmp:
  t=Path(tmp)
  # Use isolated discovery data rather than the machine's actual launcher registry.

@@ -2,6 +2,7 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Compatibility.ps1')
 . (Join-Path $PSScriptRoot 'Acceptance.ps1')
+. (Join-Path $PSScriptRoot 'InstallResult.ps1')
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
@@ -11,6 +12,7 @@ $script:Worker = $null
 $script:LogDirectory = $null
 $script:Stdout = $null
 $script:Stderr = $null
+$script:ResultPath = $null
 $script:LastLog = ''
 $script:CurrentPage = 'Method'
 $script:Mode = $null
@@ -206,7 +208,7 @@ $finishLog = Button $finishPage 'Open log folder' 0 437 170 32
 
 $footer = Place $form (New-Object System.Windows.Forms.Panel) 0 612 800 62
 $footer.BackColor = $panel
-$null = Label $footer 'Beta 1.0.0 RC2 | Windows x64' 28 22 350 24 $small $muted
+$null = Label $footer 'Beta 1.0.0 RC3 | Windows x64' 28 22 350 24 $small $muted
 $back = Button $footer 'Back' 404 13 112 37
 $cancel = Button $footer 'Cancel' 528 13 112 37
 $next = Button $footer 'Next' 652 13 120 37 $true
@@ -348,18 +350,31 @@ $timer.Interval = 400
 $timer.Add_Tick({
     Refresh-Log
     if($script:Worker -and $script:Worker.HasExited) {
-        $timer.Stop(); $script:Worker.WaitForExit(); Refresh-Log
-        $Code = $script:Worker.ExitCode; $script:Running = $false
+        $timer.Stop()
+        $Code = $null
+        try {
+            $script:Worker.WaitForExit()
+            $Code = $script:Worker.ExitCode
+        } catch {
+            # Windows PowerShell may lose the process handle after exit.
+        }
+        Refresh-Log
+        $Outcome = Get-InstallOutcome $script:ResultPath $script:Selection.Version $script:Selection.Mode $script:Selection.Project $Code
+        $script:Running = $false
         $script:Worker.Dispose(); $script:Worker = $null
         $progress.Style = [System.Windows.Forms.ProgressBarStyle]::Continuous
         $progress.MarqueeAnimationSpeed = 0
-        if($Code -eq 0) {
+        if($Outcome.Status -eq 'success') {
             $progress.Value = 100
             $finishSummary.Text = "Plugin installed for Unreal Engine $($script:Selection.Version). Restart Unreal Engine to use the new Revision Control features."
             Set-Page 'Finish'
         } else {
-            $progress.Value = 0; $status.ForeColor = $red
-            $status.Text = "Installation failed (exit code $Code). See the log below."
+            $progress.Value = 0
+            $status.ForeColor = if($Outcome.Status -eq 'failure') { $red } else { $muted }
+            $status.Text = if($Outcome.Status -eq 'failure'){ 'Installation failed. See the log below.' }
+                           elseif($Outcome.Status -eq 'cancelled'){ 'Installation cancelled.' }
+                           else { 'Installation outcome unverified. See the log below.' }
+            $log.AppendText($nl + $nl + $Outcome.Message)
             $next.Enabled = $true; $next.Text = 'Close'; $back.Enabled = $true
         }
     }
@@ -379,11 +394,16 @@ function Start-Installation {
     $Receipt = Join-Path $script:LogDirectory 'Acceptance.json'
     Save-Acceptance $PSScriptRoot $Selection.Version $Receipt
     $script:Stdout = Join-Path $script:LogDirectory 'Build.log'; $script:Stderr = Join-Path $script:LogDirectory 'Errors.log'
+    $script:ResultPath = Join-Path $script:LogDirectory 'Result.json'
     $PowerShell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
     $Installer = Join-Path $PSScriptRoot 'Install.ps1'
     $Arguments = '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + $Installer + '" -ProjectRoot "' + $Selection.Project + '" -EngineVersion ' + $Selection.Version + ' -Mode ' + $Selection.Mode + ' -AcceptancePath "' + $Receipt + '" -AcceptUpdate'
+    $Arguments += ' -ResultPath "' + $script:ResultPath + '"'
     if($Selection.Engine) { $Arguments += ' -EngineRoot "' + $Selection.Engine + '"' }
     $script:Worker = Start-Process -FilePath $PowerShell -ArgumentList $Arguments -WindowStyle Hidden -RedirectStandardOutput $script:Stdout -RedirectStandardError $script:Stderr -PassThru
+    # Retain the native process handle immediately, when available, so ExitCode
+    # remains accessible even if a fast worker exits before the next timer tick.
+    try { $null = $script:Worker.Handle } catch {}
     $script:Running = $true
     $status.ForeColor = $ink; $status.Text = 'Preparing installation...'
     $progress.Style = [System.Windows.Forms.ProgressBarStyle]::Marquee; $progress.MarqueeAnimationSpeed = 35

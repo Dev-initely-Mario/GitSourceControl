@@ -3,6 +3,7 @@ param(
     [string]$ProjectRoot,
     [ValidateSet('5.8.4','5.9.0')] [string]$EngineVersion,
     [string]$AcceptancePath,
+    [string]$ResultPath,
     [ValidateSet('Precompiled','Build')] [string]$Mode = 'Build',
     [switch]$AcceptUpdate
 )
@@ -10,6 +11,7 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Compatibility.ps1')
 . (Join-Path $PSScriptRoot 'Acceptance.ps1')
+. (Join-Path $PSScriptRoot 'InstallResult.ps1')
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 $OutputEncoding = [System.Text.Encoding]::UTF8
 
@@ -56,6 +58,7 @@ try {
             $Answer = Read-Host "Update $ExistingVersion to 1.4-push.2.1? The previous version will be backed up after package validation. (Y/N)"
             if ($Answer -notin @('Y','y','J','j')) {
                 Write-Host 'Update cancelled; no files changed.'
+                Write-InstallResult $ResultPath $EngineVersion $Mode 'cancelled' 'Update cancelled; no files changed.'
                 exit 0
             }
         }
@@ -135,8 +138,11 @@ try {
     Write-Host 'The engine installation and the existing Git repository were not modified by the installer.'
     if ($Mode -eq 'Build') { Write-Host "Build package retained at: $Package" }
     else { Write-Host 'Precompiled installation completed without building.' }
+    Write-InstallResult $ResultPath $EngineVersion $Mode 'success' 'Installation successful.' $Destination
     exit 0
 } catch {
-    Write-Host $_.Exception.Message -ForegroundColor Red
+    $FailureMessage = $_.Exception.Message
+    Write-Host $FailureMessage -ForegroundColor Red
+    Write-InstallResult $ResultPath $EngineVersion $Mode 'failure' $FailureMessage
     exit 1
 }

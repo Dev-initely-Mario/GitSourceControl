@@ -2,7 +2,7 @@
 
 **Independently maintained fork of the Unreal Engine Git Source Control plugin. BETA. Not an official Epic Games product.**
 
-Private development repository for Git Source Control 1.4-push.2.1 / Beta Setup 1.0.0 RC2. The original source-control provider is attributed to SRombauts and Epic Games, Inc. Existing source copyright and third-party notices are retained.
+Private development repository for Git Source Control 1.4-push.2.1 / Beta Setup 1.0.0 RC3. The original source-control provider is attributed to SRombauts and Epic Games, Inc. Existing source copyright and third-party notices are retained.
 
 Adds Git push with progress, current branch and branch management to Unreal's native Revision Control interface. The setup installs into the selected project, not the engine installation. It contains the publisher-tested Win64 precompiled plugin variants for Unreal Engine **5.8.4** and **5.9.0**, with matching source for each.
 
@@ -12,6 +12,7 @@ Adds Git push with progress, current branch and branch management to Unreal's na
 - `payload/Packages/<version>/Precompiled`: matching Win64 DLL, module manifest, descriptor and resources.
 - `payload/SetupUI.ps1`: graphical wizard, installation method and version tiles, project selection, EULA, beta acknowledgment, live progress and community page.
 - `payload/Install.ps1`, `Compatibility.ps1`, `Acceptance.ps1`: installation, package and association validation, backup, license confirmation.
+- `payload/InstallResult.ps1`: atomic worker outcome reporting, including missing Windows process exit codes.
 - `payload/Licenses`: current Epic EULA (13 complete rendered page images) and private-evaluation supplementary terms and beta risk notice. The build generates the offline PDF from these images; the old agreement is not the governing document for the combined installer.
 - `native/`: standalone Win64 GUI launcher source (C), bootstrap generator and build scripts.
 - `publisher/Sign-DefinitelyMario.ps1`: optional local code-signing script. Private keys never belong in this repository.
@@ -45,6 +46,7 @@ Precompiled mode can install without Visual Studio or an Engine path. It checks 
 ```bash
 python3 native/make_license_pdf.py
 python3 tests/test_rc.py /path/to/pwsh
+pwsh -NoProfile -File tests/test_install_outcome.ps1
 python3 tests/test_git_push.py
 python3 tests/test_progress_branches.py
 ```

@@ -26,7 +26,7 @@ function Write-StartupLog([string]$Message) {
         Add-Content -LiteralPath $script:StartupLog -Value ((Get-Date -Format 'HH:mm:ss.fff') + ' ' + $Message) -Encoding UTF8
     } catch {}
 }
-Write-StartupLog 'Started graphical setup launcher, Beta 1.0.0 RC2 (installation method and version tiles).'
+Write-StartupLog 'Started graphical setup launcher, Beta 1.0.0 RC3 (installation method and version tiles).'
 try {
     Add-Type -AssemblyName System.Windows.Forms
     Write-StartupLog 'WinForms assembly loaded.'
